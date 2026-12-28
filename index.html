@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="az" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnkiMini — Aralıklı Təkrar Kartları</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef1f5;
+      --text: #14181f;
+      --muted: #5c6675;
+      --border: #dfe4ec;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --easy: #0284c7;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f131a;
+      --surface: #171c26;
+      --surface-2: #222938;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --border: #2b3446;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 14px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover { background: var(--surface-2); }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 92px; }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+    .stat-value { font-size: 1.55rem; font-weight: 700; margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tabs button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .deck-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .deck-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    .deck-meta { font-size: 0.86rem; color: var(--muted); }
+    .due-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      margin-left: 8px;
+    }
+    .due-badge.zero {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .study-box {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .flashcard {
+      min-height: 290px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      gap: 14px;
+    }
+
+    .card-side-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card-text {
+      font-size: 1.35rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-divider {
+      width: 100%;
+      max-width: 440px;
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .card-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .rate-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 8px;
+      gap: 2px;
+    }
+    .rate-interval { font-size: 0.78rem; color: var(--muted); }
+    .rate-name { font-weight: 700; font-size: 0.95rem; }
+    .rate-again .rate-name { color: var(--danger); }
+    .rate-hard .rate-name { color: var(--warn); }
+    .rate-good .rate-name { color: var(--ok); }
+    .rate-easy .rate-name { color: var(--easy); }
+
+    .cards-table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .hint { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+
+    @media (max-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .rate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>AnkiMini</span>
+      </div>
+      <div class="toolbar">
+        <button id="btnExport">JSON Export</button>
+        <button id="btnImport">JSON Import</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button id="btnTheme">Qaranlıq rejim</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Statistika">
+      <div class="stat-card">
+        <div class="stat-label">Bugün baxılan</div>
+        <div class="stat-value" id="statReviewed">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Yeni kartlar</div>
+        <div class="stat-value" id="statNew">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Təkrarlar</div>
+        <div class="stat-value" id="statReviews">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ümumi kart</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="active" data-tab="decks">Göyərtələr</button>
+      <button data-tab="study">Öyrənmə rejimi</button>
+      <button data-tab="cards">Kartlar</button>
+    </nav>
+
+    <main>
+      <section id="tab-decks" class="panel">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <input type="text" id="newDeckName" placeholder="Yeni göyərtə adı (məs: İngilis dili)" style="flex:1; min-width:220px;" />
+          <button class="primary" id="btnAddDeck">+ Göyərtə yarat</button>
+        </div>
+        <div id="deckList" class="deck-list"></div>
+      </section>
+
+      <section id="tab-study" class="panel" style="display:none;">
+        <div class="study-box">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="studyDeckSelect" style="flex:1; min-width:200px;"></select>
+            <span id="studyCounter" class="deck-meta"></span>
+          </div>
+          <div id="studyArea"></div>
+        </div>
+      </section>
+
+      <section id="tab-cards" class="panel" style="display:none;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1;">
+            <select id="filterDeckSelect" style="max-width:240px;"></select>
+            <input type="text" id="searchCardInput" placeholder="Kartlarda axtar..." style="max-width:260px;" />
+          </div>
+          <button class="primary" id="btnOpenNewCard">+ Yeni kart</button>
+        </div>
+        <div class="cards-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ön hissə</th>
+                <th>Arxa hissə</th>
+                <th>Göyərtə</th>
+                <th>Növbəti təkrar</th>
+                <th>Əməliyyat</th>
+              </tr>
+            </thead>
+            <tbody id="cardsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Kart yaratma / redaktə modalı -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin-top:0;">Yeni kart</h3>
+      <form id="cardForm" class="form-grid">
+        <input type="hidden" id="editCardId" />
+        <div>
+          <label class="deck-meta">Göyərtə</label>
+          <select id="cardDeck" required></select>
+        </div>
+        <div>
+          <label class="deck-meta">Ön hissə (mətn)</label>
+          <textarea id="cardFront" required placeholder="Sual və ya söz..."></textarea>
+        </div>
+        <div class="two-col">
+          <div>
+            <label class="deck-meta">Ön şəkil URL-i (opsional)</label>
+            <input type="url" id="cardFrontImgUrl" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="deck-meta">Ön şəkil faylı (kiçik base64)</label>
+            <input type="file" id="cardFrontImgFile" accept="image/*" />
+          </div>
+        </div>
+        <div>
+          <label class="deck-meta">Arxa hissə (mətn)</label>
+          <textarea id="cardBack" required placeholder="Cavab və ya tərcümə..."></textarea>
+        </div>
+        <div class="two-col">
+          <div>
+            <label class="deck-meta">Arxa şəkil URL-i (opsional)</label>
+            <input type="url" id="cardBackImgUrl" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="deck-meta">Arxa şəkil faylı (kiçik base64)</label>
+            <input type="file" id="cardBackImgFile" accept="image/*" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" id="btnCloseModal">Ləğv et</button>
+          <button type="submit" class="primary">Yadda saxla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ankimini_state_v1";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function startOfTodayTs() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    function defaultState() {
+      const deckId = uid();
+      const now = startOfTodayTs();
+      return {
+        theme: "light",
+        activeTab: "decks",
+        selectedDeckId: deckId,
+        decks: [
+          { id: deckId, name: "Başlanğıc göyərtə" }
+        ],
+        cards: [
+          {
+            id: uid(),
+            deckId,
+            front: "Spaced repetition nədir?",
+            back: "Məlumatı unudulmağa yaxın vaxtda artan intervallarla təkrarlama üsulu.",
+            frontImg: "",
+            backImg: "",
+            interval: 0,
+            easeFactor: 2.5,
+            repetitions: 0,
+            dueDate: now,
+            reviews: 0
+          }
+        ],
+        statsByDate: {
+          [todayKey()]: { reviewed: 0 }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          decks: Array.isArray(parsed.decks) ? parsed.decks : base.decks,
+          cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+          statsByDate: parsed.statsByDate && typeof parsed.statsByDate === "object" ? parsed.statsByDate : {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let isFlipped = false;
+    let currentStudyCardId = null;
+    let tempFrontBase64 = "";
+    let tempBackBase64 = "";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("btnTheme").textContent =
+        state.theme === "dark" ? "İşıqlı rejim" : "Qaranlıq rejim";
+    }
+
+    // SM-2 məntiqi: quality 1=Again, 2=Hard, 3=Good, 4=Easy
+    function computeSM2(card, quality) {
+      let easeFactor = card.easeFactor ?? 2.5;
+      let repetitions = card.repetitions ?? 0;
+      let interval = card.interval ?? 0;
+
+      if (quality === 1) {
+        repetitions = 0;
+        interval = 0; // bu gün yenidən
+        easeFactor = Math.max(1.3, easeFactor - 0.2);
+      } else {
+        if (quality === 2) {
+          easeFactor = Math.max(1.3, easeFactor - 0.15);
+          interval = repetitions === 0 ? 1 : Math.max(1, Math.round(interval * 1.2));
+          repetitions += 1;
+        } else if (quality === 3) {
+          if (repetitions === 0) interval = 1;
+          else if (repetitions === 1) interval = 6;
+          else interval = Math.round(interval * easeFactor);
+          repetitions += 1;
+        } else if (quality === 4) {
+          easeFactor = easeFactor + 0.15;
+          if (repetitions === 0) interval = 4;
+          else interval = Math.max(4, Math.round(interval * easeFactor * 1.3));
+          repetitions += 1;
+        }
+      }
+
+      const dueDate = startOfTodayTs() + interval * DAY_MS;
+      return {
+        interval,
+        easeFactor: Number(easeFactor.toFixed(2)),
+        repetitions,
+        dueDate,
+        reviews: (card.reviews || 0) + 1
+      };
+    }
+
+    function formatInterval(days) {
+      if (days <= 0) return "Bu gün";
+      if (days === 1) return "1 gün";
+      if (days < 30) return `${days} gün`;
+      const months = Math.round(days / 30);
+      return `${months} ay`;
+    }
+
+    function dueCardsForDeck(deckId) {
+      const todayTs = startOfTodayTs();
+      return state.cards.filter(c => c.deckId === deckId && c.dueDate <= todayTs);
+    }
+
+    function renderStats() {
+      const tKey = todayKey();
+      const todayReviewed = state.statsByDate[tKey]?.reviewed || 0;
+      const newCount = state.cards.filter(c => (c.reviews || 0) === 0).length;
+      const reviewCount = state.cards.filter(c => (c.reviews || 0) > 0).length;
+      const totalCount = state.cards.length;
+
+      document.getElementById("statReviewed").textContent = todayReviewed;
+      document.getElementById("statNew").textContent = newCount;
+      document.getElementById("statReviews").textContent = reviewCount;
+      document.getElementById("statTotal").textContent = totalCount;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+      document.getElementById("tab-decks").style.display = state.activeTab === "decks" ? "block" : "none";
+      document.getElementById("tab-study").style.display = state.activeTab === "study" ? "block" : "none";
+      document.getElementById("tab-cards").style.display = state.activeTab === "cards" ? "block" : "none";
+    }
+
+    function renderDecks() {
+      const list = document.getElementById("deckList");
+      if (!state.decks.length) {
+        list.innerHTML = `<div class="empty">Hələ göyərtə yoxdur. Yuxarıdan yeni göyərtə yarat.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.decks.map(deck => {
+        const total = state.cards.filter(c => c.deckId === deck.id).length;
+        const due = dueCardsForDeck(deck.id).length;
+        return `
+          <div class="deck-row">
+            <div>
+              <div style="font-weight:700; font-size:1.05rem;">
+                ${escapeHtml(deck.name)}
+                <span class="due-badge ${due === 0 ? "zero" : ""}">${due} təkrar</span>
+              </div>
+              <div class="deck-meta">Cəmi ${total} kart</div>
+            </div>
+            <div class="row-actions">
+              <button class="primary" onclick="startStudyDeck('${deck.id}')">Öyrən</button>
+              <button onclick="renameDeck('${deck.id}')">Adını dəyiş</button>
+              <button class="danger" onclick="deleteDeck('${deck.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateDeckSelects() {
+      const options = state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
+      const studySel = document.getElementById("studyDeckSelect");
+      const filterSel = document.getElementById("filterDeckSelect");
+      const cardDeckSel = document.getElementById("cardDeck");
+
+      const currentStudy = state.decks.some(d => d.id === state.selectedDeckId)
+        ? state.selectedDeckId
+        : (state.decks[0]?.id || "");
+
+      studySel.innerHTML = options;
+      studySel.value = currentStudy;
+
+      const currentFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="ALL">Bütün göyərtələr</option>` + options;
+      if ([...filterSel.options].some(o => o.value === currentFilter)) {
+        filterSel.value = currentFilter;
+      }
+
+      cardDeckSel.innerHTML = options;
+      if (currentStudy) cardDeckSel.value = currentStudy;
+    }
+
+    function renderStudy() {
+      const deckId = document.getElementById("studyDeckSelect").value;
+      state.selectedDeckId = deckId;
+      const dueList = dueCardsForDeck(deckId);
+      const area = document.getElementById("studyArea");
+      const counter = document.getElementById("studyCounter");
+
+      counter.textContent = `Bu gün qalan: ${dueList.length}`;
+
+      if (!dueList.length) {
+        currentStudyCardId = null;
+        isFlipped = false;
+        area.innerHTML = `<div class="empty">Bu göyərtədə bu gün üçün təkrarlanmalı kart qalmayıb.</div>`;
+        return;
+      }
+
+      if (!dueList.some(c => c.id === currentStudyCardId)) {
+        currentStudyCardId = dueList[0].id;
+        isFlipped = false;
+      }
+
+      const card = dueList.find(c => c.id === currentStudyCardId);
+      const frontImg = card.frontImg ? `<img class="card-img" src="${escapeAttr(card.frontImg)}" alt="Ön şəkil" />` : "";
+      const backImg = card.backImg ? `<img class="card-img" src="${escapeAttr(card.backImg)}" alt="Arxa şəkil" />` : "";
+
+      const q1 = computeSM2(card, 1);
+      const q2 = computeSM2(card, 2);
+      const q3 = computeSM2(card, 3);
+      const q4 = computeSM2(card, 4);
+
+      area.innerHTML = `
+        <div class="flashcard" onclick="flipCard()">
+          <div class="card-side-label">${isFlipped ? "Cavab (Arxa)" : "Sual (Ön)"}</div>
+          ${frontImg}
+          <div class="card-text">${escapeHtml(card.front)}</div>
+          ${isFlipped ? `
+            <div class="card-divider"></div>
+            ${backImg}
+            <div class="card-text">${escapeHtml(card.back)}</div>
+          ` : `<div class="hint">Çevirmək üçün kliklə və ya Space bas</div>`}
+        </div>
+        ${isFlipped ? `
+          <div class="rate-grid">
+            <button class="rate-btn rate-again" onclick="rateCard(1)">
+              <span class="rate-interval">${formatInterval(q1.interval)}</span>
+              <span class="rate-name">Again (1)</span>
+            </button>
+            <button class="rate-btn rate-hard" onclick="rateCard(2)">
+              <span class="rate-interval">${formatInterval(q2.interval)}</span>
+              <span class="rate-name">Hard (2)</span>
+            </button>
+            <button class="rate-btn rate-good" onclick="rateCard(3)">
+              <span class="rate-interval">${formatInterval(q3.interval)}</span>
+              <span class="rate-name">Good (3)</span>
+            </button>
+            <button class="rate-btn rate-easy" onclick="rateCard(4)">
+              <span class="rate-interval">${formatInterval(q4.interval)}</span>
+              <span class="rate-name">Easy (4)</span>
+            </button>
+          </div>
+        ` : `
+          <div style="margin-top:14px; text-align:center;">
+            <button class="primary" onclick="flipCard()">Cavabı göstər (Space)</button>
+          </div>
+        `}
+      `;
+    }
+
+    function renderCardsTable() {
+      const filterDeck = document.getElementById("filterDeckSelect").value;
+      const query = document.getElementById("searchCardInput").value.trim().toLowerCase();
+      const deckMap = Object.fromEntries(state.decks.map(d => [d.id, d.name]));
+
+      const filtered = state.cards.filter(c => {
+        if (filterDeck && filterDeck !== "ALL" && c.deckId !== filterDeck) return false;
+        if (!query) return true;
+        return c.front.toLowerCase().includes(query) || c.back.toLowerCase().includes(query);
+      });
+
+      const tbody = document.getElementById("cardsTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Uyğun kart tapılmadı.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const dueStr = new Date(c.dueDate).toLocaleDateString("az-AZ");
+        return `
+          <tr>
+            <td>${escapeHtml(c.front)}</td>
+            <td>${escapeHtml(c.back)}</td>
+            <td>${escapeHtml(deckMap[c.deckId] || "—")}</td>
+            <td>${dueStr}</td>
+            <td>
+              <div class="row-actions">
+                <button onclick="openEditCard('${c.id}')">Redaktə</button>
+                <button class="danger" onclick="deleteCard('${c.id}')">Sil</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderStats();
+      renderTabs();
+      populateDeckSelects();
+      renderDecks();
+      renderStudy();
+      renderCardsTable();
+    }
+
+    function flipCard() {
+      if (!currentStudyCardId) return;
+      isFlipped = !isFlipped;
+      renderStudy();
+    }
+
+    function rateCard(quality) {
+      if (!currentStudyCardId) return;
+      const idx = state.cards.findIndex(c => c.id === currentStudyCardId);
+      if (idx === -1) return;
+
+      const updated = computeSM2(state.cards[idx], quality);
+      state.cards[idx] = { ...state.cards[idx], ...updated };
+
+      const tKey = todayKey();
+      state.statsByDate[tKey] = {
+        reviewed: (state.statsByDate[tKey]?.reviewed || 0) + 1
+      };
+
+      isFlipped = false;
+      currentStudyCardId = null;
+      saveState();
+      renderStats();
+      renderDecks();
+      renderStudy();
+      renderCardsTable();
+    }
+
+    function startStudyDeck(deckId) {
+      state.selectedDeckId = deckId;
+      state.activeTab = "study";
+      currentStudyCardId = null;
+      isFlipped = false;
+      saveState();
+      renderAll();
+    }
+
+    function renameDeck(deckId) {
+      const deck = state.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      const nextName = prompt("Yeni göyərtə adı:", deck.name);
+      if (!nextName || !nextName.trim()) return;
+      deck.name = nextName.trim();
+      saveState();
+      renderAll();
+    }
+
+    function deleteDeck(deckId) {
+      if (state.decks.length === 1) {
+        alert("Ən azı bir göyərtə qalmalıdır.");
+        return;
+      }
+      if (!confirm("Bu göyərtə və içindəki bütün kartlar silinsin?")) return;
+      state.decks = state.decks.filter(d => d.id !== deckId);
+      state.cards = state.cards.filter(c => c.deckId !== deckId);
+      if (state.selectedDeckId === deckId) {
+        state.selectedDeckId = state.decks[0]?.id || "";
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openNewCard() {
+      document.getElementById("modalTitle").textContent = "Yeni kart";
+      document.getElementById("editCardId").value = "";
+      document.getElementById("cardFront").value = "";
+      document.getElementById("cardBack").value = "";
+      document.getElementById("cardFrontImgUrl").value = "";
+      document.getElementById("cardBackImgUrl").value = "";
+      document.getElementById("cardFrontImgFile").value = "";
+      document.getElementById("cardBackImgFile").value = "";
+      tempFrontBase64 = "";
+      tempBackBase64 = "";
+      if (state.selectedDeckId) {
+        document.getElementById("cardDeck").value = state.selectedDeckId;
+      }
+      document.getElementById("cardModal").classList.add("open");
+    }
+
+    function openEditCard(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      document.getElementById("modalTitle").textContent = "Kartı redaktə et";
+      document.getElementById("editCardId").value = card.id;
+      document.getElementById("cardDeck").value = card.deckId;
+      document.getElementById("cardFront").value = card.front;
+      document.getElementById("cardBack").value = card.back;
+      const isFrontData = card.frontImg?.startsWith("data:");
+      const isBackData = card.backImg?.startsWith("data:");
+      document.getElementById("cardFrontImgUrl").value = isFrontData ? "" : (card.frontImg || "");
+      document.getElementById("cardBackImgUrl").value = isBackData ? "" : (card.backImg || "");
+      tempFrontBase64 = isFrontData ? card.frontImg : "";
+      tempBackBase64 = isBackData ? card.backImg : "";
+      document.getElementById("cardFrontImgFile").value = "";
+      document.getElementById("cardBackImgFile").value = "";
+      document.getElementById("cardModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("cardModal").classList.remove("open");
+    }
+
+    function deleteCard(cardId) {
+      if (!confirm("Bu kart silinsin?")) return;
+      state.cards = state.cards.filter(c => c.id !== cardId);
+      saveState();
+      renderStats();
+      renderDecks();
+      renderStudy();
+      renderCardsTable();
+    }
+
+    function readSmallImage(file, cb) {
+      if (!file) return;
+      if (file.size > 400 * 1024) {
+        alert("Şəkil 400 KB-dan kiçik olmalıdır (localStorage limiti üçün).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => cb(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replaceAll("'", "&#39;");
+    }
+
+    // Hadisələr
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderTabs();
+        if (state.activeTab === "study") renderStudy();
+        if (state.activeTab === "cards") renderCardsTable();
+      });
+    });
+
+    document.getElementById("btnAddDeck").addEventListener("click", () => {
+      const input = document.getElementById("newDeckName");
+      const name = input.value.trim();
+      if (!name) return;
+      const deck = { id: uid(), name };
+      state.decks.push(deck);
+      state.selectedDeckId = deck.id;
+      input.value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("studyDeckSelect").addEventListener("change", e => {
+      state.selectedDeckId = e.target.value;
+      currentStudyCardId = null;
+      isFlipped = false;
+      saveState();
+      renderStudy();
+    });
+
+    document.getElementById("filterDeckSelect").addEventListener("change", renderCardsTable);
+    document.getElementById("searchCardInput").addEventListener("input", renderCardsTable);
+    document.getElementById("btnOpenNewCard").addEventListener("click", openNewCard);
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+
+    document.getElementById("cardFrontImgFile").addEventListener("change", e => {
+      readSmallImage(e.target.files[0], b64 => { tempFrontBase64 = b64; });
+    });
+
+    document.getElementById("cardBackImgFile").addEventListener("change", e => {
+      readSmallImage(e.target.files[0], b64 => { tempBackBase64 = b64; });
+    });
+
+    document.getElementById("cardForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("editCardId").value;
+      const deckId = document.getElementById("cardDeck").value;
+      const front = document.getElementById("cardFront").value.trim();
+      const back = document.getElementById("cardBack").value.trim();
+      const frontUrl = document.getElementById("cardFrontImgUrl").value.trim();
+      const backUrl = document.getElementById("cardBackImgUrl").value.trim();
+      const frontImg = tempFrontBase64 || frontUrl;
+      const backImg = tempBackBase64 || backUrl;
+
+      if (!front || !back || !deckId) return;
+
+      if (id) {
+        const idx = state.cards.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          state.cards[idx] = { ...state.cards[idx], deckId, front, back, frontImg, backImg };
+        }
+      } else {
+        state.cards.push({
+          id: uid(),
+          deckId,
+          front,
+          back,
+          frontImg,
+          backImg,
+          interval: 0,
+          easeFactor: 2.5,
+          repetitions: 0,
+          dueDate: startOfTodayTs(),
+          reviews: 0
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderStats();
+      renderDecks();
+      renderStudy();
+      renderCardsTable();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ankimini-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.decks) || !Array.isArray(parsed.cards)) {
+            alert("Yanlış JSON formatı.");
+            return;
+          }
+          state = {
+            ...defaultState(),
+            ...parsed,
+            statsByDate: parsed.statsByDate || {}
+          };
+          saveState();
+          renderAll();
+          alert("Yedək uğurla bərpa olundu.");
+        } catch {
+          alert("JSON faylı oxuna bilmədi.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.addEventListener("keydown", e => {
+      if (document.getElementById("cardModal").classList.contains("open")) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (state.activeTab !== "study" || !currentStudyCardId) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        flipCard();
+      } else if (isFlipped && ["1", "2", "3", "4"].includes(e.key)) {
+        rateCard(Number(e.key));
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
